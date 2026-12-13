@@ -6,8 +6,8 @@ your part in the viva without looking at the code.
 
 | Member | Reg no. | Part | Files |
 |---|---|---|---|
-| Member 1 (name) | | Union-Find + maze generation | `unionfind.h/.cpp`, `maze.h/.cpp` |
-| Member 2 (name) | | Quadtree + collisions + items | `quadtree.h/.cpp`, collision part of `main.cpp` |
+| Saifullah Waseem | | Union-Find + maze generation | `unionfind.h/.cpp`, `maze.h/.cpp` |
+| Ammar Alam | | Quadtree + collisions + items | `quadtree.h/.cpp`, collision part of `main.cpp` |
 | Member 3 (name) | | A* + monster AI + hint + tests | `astar.h/.cpp`, `tests.cpp` |
 | All | | GUI, menus, side panel, algorithm view, report | `main.cpp`, report |
 
@@ -35,7 +35,7 @@ If you must change someone else's file, tell them first.
 
 ---
 
-## Member 1: Union-Find and maze generation
+## Member 1 (Saifullah Waseem): Union-Find and maze generation
 
 **Files:** `unionfind.h`, `unionfind.cpp`, `maze.h`, `maze.cpp`
 
@@ -75,7 +75,7 @@ Union-Find is the data structure that makes it work.
 
 ---
 
-## Member 2: Quadtree and collisions
+## Member 2 (Ammar Alam): Quadtree and collisions
 
 **Files:** `quadtree.h`, `quadtree.cpp`, and in `main.cpp` the collision part of
 `updatePlaying()` (the block starting `// ---- collisions with the quadtree`) plus
