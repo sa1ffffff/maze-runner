@@ -1,0 +1,7 @@
+# build output (run build.bat to make these)
+*.exe
+*.o
+*.dll
+
+# saved game data
+highscore.txt
