@@ -6,10 +6,12 @@ your part in the viva without looking at the code.
 
 | Member | Reg no. | Part | Files |
 |---|---|---|---|
-| Saifullah Waseem | | Union-Find + maze generation | `unionfind.h/.cpp`, `maze.h/.cpp` |
-| Ammar Alam | | Quadtree + collisions + items | `quadtree.h/.cpp`, collision part of `main.cpp` |
-| Member 3 (name) | | A* + monster AI + hint + tests | `astar.h/.cpp`, `tests.cpp` |
-| All | | GUI, menus, side panel, algorithm view, report | `main.cpp`, report |
+| Saifullah Waseem | | Union-Find + maze generation, A* + monster AI + hint, tests | `unionfind.h/.cpp`, `maze.h/.cpp`, `astar.h/.cpp`, `tests.cpp`, monster loop + hint in `main.cpp` |
+| Ammar Alam | | Quadtree + collisions + items | `quadtree.h/.cpp`, collision part + `setupObjects()` in `main.cpp` |
+| Both | | GUI, menus, side panel, algorithm view, report | rest of `main.cpp`, report |
+
+Saifullah's parts both work on the maze grid (A* walks the maze that Kruskal builds, using
+`Maze::canMove` and the same cell ids). Ammar's part is everything the player touches.
 
 ---
 
@@ -35,9 +37,12 @@ If you must change someone else's file, tell them first.
 
 ---
 
-## Member 1 (Saifullah Waseem): Union-Find and maze generation
+## Member 1 (Saifullah Waseem): maze generation, A* and tests
 
-**Files:** `unionfind.h`, `unionfind.cpp`, `maze.h`, `maze.cpp`
+**Files:** `unionfind.h`, `unionfind.cpp`, `maze.h`, `maze.cpp`, `astar.h`, `astar.cpp`,
+`tests.cpp`, and in `main.cpp` the monster loop and the hint (H key) inside `updatePlaying()`.
+
+## Part A: Union-Find and maze generation
 
 ### What it does
 Every level gets a brand new random maze built with **randomized Kruskal's algorithm**, and
@@ -72,6 +77,51 @@ Union-Find is the data structure that makes it work.
 ### How to show it works
 - Game: TAB on, start a level. The colours are sets; green flash = removed, red flash = rejected.
 - `tests.exe`, "Maze (Kruskal)" section: checks cells − 1 openings + all cells reachable by BFS.
+
+## Part B: A* search, monster AI, hint
+
+### What it does
+Monsters chase the player along the **shortest path**, using A* on the maze grid
+(cells = nodes, open walls = edges of cost 1).
+
+1. `f = g + h`: g = steps from the start, h = **Manhattan distance** to the goal.
+2. The open list is a min-heap: `priority_queue<pair<int,int>, ..., greater<...>>` of (f, cell).
+3. Pop the lowest f. If it's already closed, skip it (an old copy in the heap = lazy deletion).
+   Otherwise close it, and stop if it's the goal.
+4. For each neighbour you can move to (`maze.canMove`), if the new g is better, update g and
+   the parent, then push it.
+5. Rebuild the path by following `parent` back from the goal, then reverse it.
+
+**Monster AI:** every time a monster reaches a cell, it runs A* to the player's cell and walks to
+`path[1]`. Monsters wait 2.5 s at the start of a level (`graceTimer`) and stop while frozen.
+**Hint:** H costs 20 points and draws the A* path to the nearest key (or to the exit once you
+have all the keys).
+
+### Be ready to explain
+- Why is the path always the shortest? Manhattan distance never overestimates on a 4-way grid
+  (an admissible and consistent heuristic).
+- A* vs Dijkstra vs BFS: all three find the shortest path here; A* expands fewer cells because
+  h pulls it toward the goal (tests: 9–192 cells expanded on a 450-cell maze).
+- Complexity: O(E log V) worst case because of the heap.
+- Why re-run A* at every cell? The player keeps moving, so the old path goes stale.
+- What does `state` (0/1/2) do? not seen / open / closed. It is also what the TAB view draws.
+- Why does A* need `addLoops()`? In a perfect maze there is only one path, so A* would just
+  find that one; the extra loops give it real choices (and give the player escape routes).
+
+### How to show it works
+- Game: TAB on. Blue = open list, orange = closed list, red line = each monster's path.
+  The side panel shows cells expanded and path length.
+- `tests.exe`, "A*" section: A* path length must equal the BFS shortest distance.
+
+## Tests (`tests.cpp`)
+25 cases, all comparing against something simple that is known to be right:
+- Union-Find basics (5)
+- Maze: cells − 1 openings + all reachable by BFS, on 5 random mazes (10)
+- A*: path length = BFS shortest distance, on 5 random mazes with loops (5)
+- Quadtree: query = brute force, on 5 random sets of objects (5), Ammar should be able to
+  explain this section too
+
+Run `tests.exe`; it should print `25 passed, 0 failed`.
 
 ---
 
@@ -117,49 +167,7 @@ objects near the player.
 
 ---
 
-## Member 3: A* search, monster AI, hint, tests
-
-**Files:** `astar.h`, `astar.cpp`, `tests.cpp`, and in `main.cpp` the monster loop and the
-hint (H key) inside `updatePlaying()`.
-
-### What it does
-Monsters chase the player along the **shortest path**, using A* on the maze grid
-(cells = nodes, open walls = edges of cost 1).
-
-1. `f = g + h`: g = steps from the start, h = **Manhattan distance** to the goal.
-2. The open list is a min-heap: `priority_queue<pair<int,int>, ..., greater<...>>` of (f, cell).
-3. Pop the lowest f. If it's already closed, skip it (an old copy in the heap = lazy deletion).
-   Otherwise close it, and stop if it's the goal.
-4. For each neighbour you can move to (`maze.canMove`), if the new g is better, update g and
-   the parent, then push it.
-5. Rebuild the path by following `parent` back from the goal, then reverse it.
-
-**Monster AI:** every time a monster reaches a cell, it runs A* to the player's cell and walks to
-`path[1]`. Monsters wait 2.5 s at the start of a level (`graceTimer`) and stop while frozen.
-**Hint:** H costs 20 points and draws the A* path to the nearest key (or to the exit once you
-have all the keys).
-
-### Be ready to explain
-- Why is the path always the shortest? Manhattan distance never overestimates on a 4-way grid
-  (an admissible and consistent heuristic).
-- A* vs Dijkstra vs BFS: all three find the shortest path here; A* expands fewer cells because
-  h pulls it toward the goal (tests: 9–192 cells expanded on a 450-cell maze).
-- Complexity: O(E log V) worst case because of the heap.
-- Why re-run A* at every cell? The player keeps moving, so the old path goes stale.
-- What does `state` (0/1/2) do? not seen / open / closed. It is also what the TAB view draws.
-
-### Tests (`tests.cpp`), you own these
-25 cases, all comparing against something simple that is known to be right:
-- Union-Find basics (5)
-- Maze: cells − 1 openings + all reachable by BFS, on 5 random mazes (10)
-- A*: path length = BFS shortest distance, on 5 random mazes with loops (5)
-- Quadtree: query = brute force, on 5 random sets of objects (5)
-
-Run `tests.exe`; it should print `25 passed, 0 failed`.
-
----
-
-## Shared: main.cpp (everyone should know the flow)
+## Shared: main.cpp (both should know the flow)
 
 - **States:** `MENU → BUILDING → PLAYING ⇄ PAUSED → LEVEL_DONE → BUILDING ...`, `GAME_OVER → MENU`
 - **Each frame in PLAYING** (`updatePlaying`): player input → hint → monsters (A*) →
@@ -170,7 +178,7 @@ Run `tests.exe`; it should print `25 passed, 0 failed`.
   monster speed 3.0→4.4 cells/s (the player moves at 5).
 
 ## Still to do
-- [ ] Fill in names and reg nos. here and in the report (section 8)
-- [ ] Everyone: build and play through at least level 3
+- [ ] Fill in reg nos. here and make sure the report (section 8) lists only the two of us
+- [ ] Both: build and play through at least level 3
 - [ ] Each member: practise explaining your section out loud
 - [ ] Add a line to the report saying where we took help, as the assignment asks
